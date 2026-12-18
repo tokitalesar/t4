@@ -149,7 +149,6 @@ h1{font-size:clamp(36px,6vw,76px);font-weight:900;text-shadow:0 4px 0 rgba(0,0,0
     <div class="qtext" id="qtext"></div>
     <div class="opts" id="opts"></div>
     <div class="feedback" id="fb"></div>
-    <button class="speak" id="speak" onclick="say()">قراءة السؤال</button>
   </div>
   <div style="margin-top:2.4vh"><button class="btn" id="next" style="visibility:hidden" onclick="nextQ()">السؤال التالي</button></div>
 </section>
@@ -220,7 +219,6 @@ function render(){
   items.forEach(it=>{const b=document.createElement('button');b.className='opt '+(it.c||'');b.innerHTML=(it.img||'')+it.t;b.onclick=()=>answer(b,it.v);b.dataset.v=it.v;o.appendChild(b)});
   document.getElementById('fb').textContent='';
   document.getElementById('next').style.visibility='hidden';
-  document.getElementById('speak').style.display=('speechSynthesis' in window)?'block':'none';
   drawTracks();
 }
 function answer(btn,v){
