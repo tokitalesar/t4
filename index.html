@@ -60,6 +60,7 @@ h1{font-size:clamp(36px,6vw,76px);font-weight:900;text-shadow:0 4px 0 rgba(0,0,0
 .qtag{background:var(--gold);color:var(--ink);font-weight:900;padding:5px 16px;border-radius:20px;font-size:clamp(14px,1.6vw,18px)}
 .qnum{background:var(--bg1);color:#fff;font-weight:900;padding:5px 16px;border-radius:20px;font-size:clamp(14px,1.6vw,18px)}
 .qtext{font-size:clamp(26px,3.6vw,50px);font-weight:900;line-height:1.5;margin:1vh 0 3vh}
+.pic{width:clamp(110px,12vw,170px);margin:0 auto 8px;background:#f1f9ff;border-radius:24px;padding:10px}.pic svg{display:block;width:100%;height:auto}
 .ayah{color:#0d6b52}
 .opts{display:grid;gap:1.6vw}
 .opts.c2{grid-template-columns:1fr 1fr}
@@ -170,18 +171,27 @@ const IMG={
  play:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" fill="#ef5b5b"/><path d="M18 24q14 8 28 0M18 40q14-8 28 0" stroke="#fff" stroke-width="3" fill="none"/></svg>',
  water:'<svg viewBox="0 0 64 64"><path d="M32 6C24 20 16 30 16 40a16 16 0 0 0 32 0C48 30 40 20 32 6z" fill="#3aa0d0"/><path d="M24 42a8 8 0 0 0 8 8" stroke="#fff" stroke-width="3" fill="none"/></svg>',
 };
+const PIC={
+ doorIn:'<svg viewBox="0 0 120 100"><rect x="30" y="8" width="46" height="84" rx="6" fill="#3aa0d0"/><rect x="36" y="14" width="34" height="72" rx="4" fill="#9fd8f5"/><circle cx="63" cy="52" r="4" fill="#f4c34d"/><path d="M118 52H86" stroke="#2fbf8f" stroke-width="8" stroke-linecap="round"/><path d="M96 40 84 52l12 12" stroke="#2fbf8f" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ doorOut:'<svg viewBox="0 0 120 100"><rect x="44" y="8" width="46" height="84" rx="6" fill="#3aa0d0"/><rect x="50" y="14" width="34" height="72" rx="4" fill="#9fd8f5"/><circle cx="57" cy="52" r="4" fill="#f4c34d"/><path d="M36 52H4" stroke="#ff7aa8" stroke-width="8" stroke-linecap="round"/><path d="M14 40 2 52l12 12" stroke="#ff7aa8" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ feet:'<svg viewBox="0 0 120 100"><g fill="#3aa0d0"><ellipse cx="42" cy="58" rx="13" ry="26"/><circle cx="34" cy="24" r="5"/><circle cx="43" cy="21" r="4.5"/><circle cx="51" cy="23" r="4"/></g><g fill="#ff7aa8"><ellipse cx="80" cy="58" rx="13" ry="26"/><circle cx="88" cy="24" r="5"/><circle cx="79" cy="21" r="4.5"/><circle cx="71" cy="23" r="4"/></g></svg>',
+ book:'<svg viewBox="0 0 120 100"><path d="M60 26C46 16 26 14 10 18v62c16-4 36-2 50 8z" fill="#2fbf8f"/><path d="M60 26c14-10 34-12 50-8v62c-16-4-36-2-50 8z" fill="#1d946c"/><path d="M60 26v62" stroke="#fff" stroke-width="3"/><path d="M60 22c-6-8-18-6-18 3 0 7 10 13 18 19 8-6 18-12 18-19 0-9-12-11-18-3z" fill="#ff7aa8" transform="translate(0,-14) scale(1)"/></svg>',
+ loud:'<svg viewBox="0 0 120 100"><path d="M20 14h70a12 12 0 0 1 12 12v34a12 12 0 0 1-12 12H48L28 90V72h-8A12 12 0 0 1 8 60V26a12 12 0 0 1 12-12z" fill="#ef5b5b"/><rect x="50" y="24" width="10" height="28" rx="5" fill="#fff"/><circle cx="55" cy="62" r="5.5" fill="#fff"/><path d="M106 30l10-6M108 44h11M106 58l10 6" stroke="#ef5b5b" stroke-width="5" stroke-linecap="round"/></svg>',
+ bags:'<svg viewBox="0 0 120 100"><rect x="22" y="40" width="36" height="50" rx="6" fill="#f4c34d"/><rect x="62" y="32" width="38" height="58" rx="6" fill="#2fbf8f"/><path d="M32 40v-8a8 8 0 0 1 16 0v8M72 32v-8a9 9 0 0 1 18 0v8" stroke="#1d2b3a" stroke-width="4" fill="none"/><path d="M14 20l6 6M106 14l-6 6M60 8v8" stroke="#3aa0d0" stroke-width="4" stroke-linecap="round"/></svg>',
+ hands:'<svg viewBox="0 0 120 100"><path d="M58 92V58c0-6-2-10-6-14L34 22c-3-4-9-1-7 4l10 20-14-14c-4-4-10 1-6 6l18 20c4 5 6 10 6 16v18z" fill="#f2c49b"/><path d="M62 92V58c0-6 2-10 6-14l18-22c3-4 9-1 7 4L83 46l14-14c4-4 10 1 6 6L85 58c-4 5-6 10-6 16v18z" fill="#e8b386"/><path d="M60 4l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#f4c34d"/></svg>'
+};
 const Q={
  t:[
-  {type:'mc',q:'ماذا أقول عند دخول الخلاء؟',o:['بسم الله، اللهم إني أعوذ بك من الخبث والخبائث','غفرانك'],a:0},
-  {type:'mc',q:'ماذا أقول عند الخروج من الخلاء؟',o:['الحمد لله رب العالمين','غفرانك'],a:1},
-  {type:'mc',q:'أدخل الخلاء برجلي ..',o:['اليسرى','اليمنى'],a:0},
-  {type:'tf',q:'الاستنجاء هو التنظف بالماء',a:true,img:IMG.water},
+  {type:'mc',pic:'doorIn',q:'ماذا أقول عند دخول الخلاء؟',o:['بسم الله، اللهم إني أعوذ بك من الخبث والخبائث','غفرانك'],a:0},
+  {type:'mc',pic:'doorOut',q:'ماذا أقول عند الخروج من الخلاء؟',o:['الحمد لله رب العالمين','غفرانك'],a:1},
+  {type:'mc',pic:'feet',q:'أدخل الخلاء برجلي ..',o:['اليسرى','اليمنى'],a:0},
+  {type:'tf',pic:'water',q:'الاستنجاء هو التنظف بالماء',a:true},
  ],
  b:[
-  {type:'mc',q:'قال الله تعالى: <span class="ayah">﴿وَبِالْوَالِدَيْنِ إِحْسَانًا﴾</span><br>أمرنا الله أن نُحسن إلى ..',o:['الوالدين','الألعاب'],a:0},
-  {type:'tf',q:'أرفع صوتي على أمي',a:false},
-  {type:'mc',q:'أمي تحمل أكياسًا ثقيلة.. ماذا أفعل؟',o:['أساعدها','أكمل لعبي'],img:[IMG.help,IMG.play],a:0},
-  {type:'mc',q:'أدعو لوالديّ فأقول:',o:['<span class="ayah">﴿رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا﴾</span>','غفرانك'],a:0},
+  {type:'mc',pic:'book',q:'قال الله تعالى: <span class="ayah">﴿وَبِالْوَالِدَيْنِ إِحْسَانًا﴾</span><br>أمرنا الله أن نُحسن إلى ..',o:['الوالدين','الألعاب'],a:0},
+  {type:'tf',pic:'loud',q:'أرفع صوتي على أمي',a:false},
+  {type:'mc',pic:'bags',q:'أمي تحمل أكياسًا ثقيلة.. ماذا أفعل؟',o:['أساعدها','أكمل لعبي'],a:0},
+  {type:'mc',pic:'hands',q:'أدعو لوالديّ فأقول:',o:['<span class="ayah">﴿رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا﴾</span>','غفرانك'],a:0},
  ]
 };
 const NAMES={t:'آداب قضاء الحاجة',b:'بر الوالدين'};
@@ -211,7 +221,7 @@ function render(){
   locked=false;const q=list[idx];
   document.getElementById('qtag').textContent=NAMES[q.les];
   document.getElementById('qnum').textContent='سؤال '+(idx+1)+' من '+list.length;
-  document.getElementById('qtext').innerHTML=(q.img&&q.type==='tf'?'<div style="width:80px;margin:0 auto 6px">'+q.img+'</div>':'')+q.q;
+  const pc=q.pic==='water'?IMG.water:PIC[q.pic];document.getElementById('qtext').innerHTML=(pc?'<div class="pic">'+pc+'</div>':'')+q.q;
   const o=document.getElementById('opts');o.innerHTML='';
   let items;
   if(q.type==='tf'){o.className='opts c2';items=[{t:'صح',v:true,c:'tf-true'},{t:'خطأ',v:false,c:'tf-false'}]}
