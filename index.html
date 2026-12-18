@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رحلة النجوم - مراجعة الصف الأول</title>
+<meta name="claude:search" content="لعبة مراجعة تفاعلية بين فريقين لطلاب الصف الأول الابتدائي. يختار المعلم الدرس ثم يجيب الفريقان بالتناوب على أسئلة اختيار من متعدد وصح أو خطأ، وكل إجابة صحيحة تضيف نجمة. تصميم أزرق ليلي بالنجوم مع احتفال للفائز. تشبه ألعاب المسابقات الصفية.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@700;900&display=swap">
+<style>
+:root{
+  --bg1:#0f3b5f; --bg2:#1b6a8f; --gold:#f4c34d; --gold2:#e0a52a;
+  --sky:#e9f7ff; --rose:#ff7aa8; --mint:#2fbf8f; --red:#ef5b5b; --ink:#1d2b3a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:"Tajawal","SF Arabic","Geeza Pro","Noto Kufi Arabic",sans-serif;
+  background:radial-gradient(ellipse at top,#2a86b0 0%,var(--bg2) 35%,var(--bg1) 100%);
+  color:#fff; overflow-x:hidden; user-select:none;
+}
+.stars-bg{position:fixed;inset:0;pointer-events:none;z-index:0}
+.stars-bg span{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.6;animation:tw 3s infinite ease-in-out}
+@keyframes tw{50%{opacity:.15;transform:scale(.6)}}
+.screen{position:relative;min-height:100vh;min-height:100dvh;display:none;flex-direction:column;align-items:center;justify-content:center;padding:70px 4vw 4vh;z-index:1;text-align:center}
+.screen.on{display:flex;animation:fadeIn .5s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+.topbar{position:fixed;top:0;left:0;right:0;height:52px;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:rgba(11,44,71,.85);backdrop-filter:blur(6px)}
+.brand{font-weight:900;font-size:15px;color:var(--gold)}
+.demo{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);padding:4px 12px;border-radius:30px;font-size:13px;font-weight:700}
+
+h1{font-size:clamp(36px,6vw,76px);font-weight:900;text-shadow:0 4px 0 rgba(0,0,0,.18);margin-bottom:6px}
+.sub{font-size:clamp(18px,2.4vw,28px);opacity:.92;margin-bottom:4vh}
+.badge{display:inline-block;background:var(--gold);color:var(--ink);font-weight:900;padding:6px 22px;border-radius:40px;font-size:clamp(16px,2vw,24px);margin-bottom:2vh}
+
+.cards{display:flex;gap:2.4vw;flex-wrap:wrap;justify-content:center}
+.lesson{
+  width:clamp(220px,24vw,320px);background:#fff;color:var(--ink);border-radius:28px;padding:26px 18px 22px;
+  text-align:center;cursor:pointer;box-shadow:0 10px 0 rgba(0,0,0,.18);transition:transform .15s;border:5px solid transparent
+}
+.lesson:hover{transform:translateY(-6px);border-color:var(--gold)}
+.lesson svg{width:96px;height:96px;margin-bottom:10px}
+.lesson b{display:block;font-size:clamp(20px,2.2vw,28px);font-weight:900}
+.lesson small{display:block;margin-top:6px;font-size:15px;color:#5a6b7c;font-weight:700}
+
+/* game */
+#game{justify-content:flex-start;padding-top:72px}
+.teams{display:flex;gap:2vw;width:min(1200px,96vw);margin-bottom:2.2vh}
+.team{flex:1;background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.2);border-radius:22px;padding:10px 16px;transition:.3s}
+.team.turn{background:rgba(255,255,255,.95);color:var(--ink);border-color:var(--gold);transform:scale(1.03);box-shadow:0 0 0 6px rgba(244,195,77,.35)}
+.team .tname{font-size:clamp(16px,2vw,26px);font-weight:900;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.team .track{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.team .track i{width:clamp(22px,2.4vw,34px);height:clamp(22px,2.4vw,34px);display:inline-block}
+.team .track i svg{width:100%;height:100%}
+.turnlabel{font-size:14px;font-weight:700;margin-inline-start:auto;opacity:0}
+.team.turn .turnlabel{opacity:1;color:var(--mint)}
+
+.qbox{width:min(1200px,96vw);background:#fff;color:var(--ink);border-radius:30px;padding:3vh 3vw 3.4vh;box-shadow:0 12px 0 rgba(0,0,0,.18);text-align:center;position:relative}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.qtag{background:var(--gold);color:var(--ink);font-weight:900;padding:5px 16px;border-radius:20px;font-size:clamp(14px,1.6vw,18px)}
+.qnum{background:var(--bg1);color:#fff;font-weight:900;padding:5px 16px;border-radius:20px;font-size:clamp(14px,1.6vw,18px)}
+.qtext{font-size:clamp(26px,3.6vw,50px);font-weight:900;line-height:1.5;margin:1vh 0 3vh}
+.ayah{color:#0d6b52}
+.opts{display:grid;gap:1.6vw}
+.opts.c2{grid-template-columns:1fr 1fr}
+.opts.c3{grid-template-columns:1fr 1fr 1fr}
+.opt{
+  background:var(--sky);border:4px solid #bfe3f7;border-radius:22px;padding:2.4vh 1vw;font-family:inherit;color:var(--ink);
+  font-size:clamp(20px,2.5vw,34px);font-weight:900;cursor:pointer;transition:transform .12s,background .2s;line-height:1.45
+}
+.opt:hover{transform:translateY(-4px);border-color:var(--gold)}
+.opt.tf-true{background:#e3f8ef;border-color:#9fe0c6}
+.opt.tf-false{background:#fdeaea;border-color:#f5b7b7}
+.opt.right{background:var(--mint)!important;border-color:#1d946c!important;color:#fff;animation:pop .45s}
+.opt.wrong{background:var(--red)!important;border-color:#c43d3d!important;color:#fff;animation:shake .45s}
+.opt.dim{opacity:.4}
+@keyframes pop{50%{transform:scale(1.07)}}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.opt svg{width:clamp(46px,5vw,72px);height:clamp(46px,5vw,72px);display:block;margin:0 auto 6px}
+
+.feedback{min-height:6vh;margin-top:2.2vh;font-size:clamp(22px,2.8vw,38px);font-weight:900}
+.btn{
+  font-family:inherit;font-weight:900;font-size:clamp(20px,2.4vw,30px);border:none;border-radius:40px;padding:14px 46px;cursor:pointer;
+  background:var(--gold);color:var(--ink);box-shadow:0 6px 0 var(--gold2);transition:transform .1s
+}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--gold2)}
+.btn.ghost{background:rgba(255,255,255,.16);color:#fff;box-shadow:none;border:2px solid rgba(255,255,255,.4)}
+.speak{margin:4px auto 0;background:var(--bg2);color:#fff;border:none;border-radius:20px;padding:8px 18px;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;display:none}
+
+/* end */
+.trophy{width:clamp(140px,16vw,220px);height:auto;animation:bob 2s infinite ease-in-out}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.score{font-size:clamp(22px,2.8vw,36px);font-weight:900;margin:2vh 0 3vh}
+.note{margin-top:3vh;font-size:16px;opacity:.85;font-weight:700}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:4}
+@media (max-width:700px){
+  .sub{margin-bottom:3vh}
+  .cards{flex-direction:column;width:100%;gap:12px}
+  .lesson{width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:right;border-radius:20px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+  .lesson svg{width:56px;height:56px;margin:0;flex:none}
+  .lesson b{font-size:21px}.lesson small{margin-top:2px}
+  .teams{gap:10px}
+  .team{padding:8px 10px;border-radius:16px}
+  .team.turn{transform:none}
+  .turnlabel{font-size:12px}
+  .qbox{padding:16px 14px 18px;border-radius:22px}
+  .qtext{font-size:26px;margin:14px 0 18px}
+  .opts.long{grid-template-columns:1fr}
+  .opt{padding:16px 10px;font-size:22px;border-radius:18px}
+  .feedback{font-size:20px}
+  .lt{display:block}
+  .btn{padding:12px 22px;font-size:19px;white-space:nowrap}
+  .score{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stars-bg" id="sky"></div>
+<div class="topbar"><span class="demo">نسخة تجريبية</span><span class="brand">توكي تيلز بالعربي</span></div>
+<canvas id="confetti"></canvas>
+
+<!-- start -->
+<section class="screen on" id="start">
+  <span class="badge">الصف الأول الابتدائي</span>
+  <h1>رحلة النجوم</h1>
+  <p class="sub">لعبة مراجعة بين فريقين.. كل إجابة صحيحة تعطي فريقك نجمة</p>
+  <div class="cards">
+    <div class="lesson" onclick="pick('t')">
+      <svg viewBox="0 0 100 100"><rect x="22" y="12" width="56" height="78" rx="6" fill="#3aa0d0"/><rect x="28" y="18" width="44" height="66" rx="4" fill="#7fd0f0"/><circle cx="64" cy="54" r="4" fill="#f4c34d"/><path d="M40 92 l-6 -6 M60 92 l6 -6" stroke="#1b6a8f" stroke-width="4" stroke-linecap="round"/></svg><span class="lt"><b>آداب قضاء الحاجة</b><small>درس الطهارة</small></span>
+    </div>
+    <div class="lesson" onclick="pick('b')">
+      <svg viewBox="0 0 100 100"><path d="M50 86 C20 64 10 48 10 34 a20 20 0 0 1 40 -6 a20 20 0 0 1 40 6 c0 14 -10 30 -40 52z" fill="#ff7aa8"/><path d="M34 38 q16 14 32 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg><span class="lt"><b>بر الوالدين</b><small>درس السلوك</small></span>
+    </div>
+    <div class="lesson" onclick="pick('all')">
+      <svg viewBox="0 0 100 100"><path d="M50 8 l11 24 26 3 -19 18 5 26 -23 -13 -23 13 5 -26 -19 -18 26 -3z" fill="#f4c34d"/></svg><span class="lt"><b>الدرسين معًا</b><small>مراجعة شاملة</small></span>
+    </div>
+  </div>
+</section>
+
+<!-- game -->
+<section class="screen" id="game">
+  <div class="teams">
+    <div class="team" id="team0"><div class="tname"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#f4c34d"/></svg>فريق النجوم<span class="turnlabel">دوركم</span></div><div class="track" id="track0"></div></div>
+    <div class="team" id="team1"><div class="tname"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 6 15.5A8 8 0 0 1 15 3z" fill="#9fd8ff"/></svg>فريق الأقمار<span class="turnlabel">دوركم</span></div><div class="track" id="track1"></div></div>
+  </div>
+  <div class="qbox">
+    <div class="qhead"><span class="qtag" id="qtag"></span><span class="qnum" id="qnum"></span></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="opts" id="opts"></div>
+    <div class="feedback" id="fb"></div>
+    <button class="speak" id="speak" onclick="say()">قراءة السؤال</button>
+  </div>
+  <div style="margin-top:2.4vh"><button class="btn" id="next" style="visibility:hidden" onclick="nextQ()">السؤال التالي</button></div>
+</section>
+
+<!-- end -->
+<section class="screen" id="end">
+  <svg class="trophy" viewBox="0 0 120 120"><path d="M30 14h60v22a30 30 0 0 1-60 0z" fill="#f4c34d"/><path d="M30 20H14a16 16 0 0 0 18 24M90 20h16a16 16 0 0 1-18 24" stroke="#e0a52a" stroke-width="6" fill="none"/><rect x="52" y="64" width="16" height="22" fill="#e0a52a"/><rect x="34" y="86" width="52" height="16" rx="4" fill="#0b2c47"/><path d="M60 24l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#fff"/></svg>
+  <h1 id="winner"></h1>
+  <div class="score" id="score"></div>
+  <div style="display:flex;gap:14px"><button class="btn" onclick="restart()">العب مرة أخرى</button><button class="btn ghost" onclick="home()">اختيار درس آخر</button></div>
+  <p class="note">هذه نسخة تجريبية فيها أسئلة قليلة.. النسخة الكاملة فيها أسئلة أكثر لكل درس</p>
+</section>
+
+<script>
+const IMG={
+ left:'<svg viewBox="0 0 64 64"><path d="M38 6c8 0 12 8 11 20s-5 28-14 30-13-6-12-18S30 6 38 6z" fill="#3aa0d0"/><circle cx="20" cy="12" r="5" fill="#3aa0d0"/></svg>',
+ right:'<svg viewBox="0 0 64 64"><g transform="translate(64,0) scale(-1,1)"><path d="M38 6c8 0 12 8 11 20s-5 28-14 30-13-6-12-18S30 6 38 6z" fill="#ff7aa8"/><circle cx="20" cy="12" r="5" fill="#ff7aa8"/></g></svg>',
+ help:'<svg viewBox="0 0 64 64"><rect x="10" y="26" width="22" height="26" rx="4" fill="#f4c34d"/><rect x="32" y="22" width="22" height="30" rx="4" fill="#2fbf8f"/><path d="M16 26v-6a5 5 0 0 1 10 0v6M38 22v-6a5 5 0 0 1 10 0v6" stroke="#1d2b3a" stroke-width="3" fill="none"/></svg>',
+ play:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" fill="#ef5b5b"/><path d="M18 24q14 8 28 0M18 40q14-8 28 0" stroke="#fff" stroke-width="3" fill="none"/></svg>',
+ water:'<svg viewBox="0 0 64 64"><path d="M32 6C24 20 16 30 16 40a16 16 0 0 0 32 0C48 30 40 20 32 6z" fill="#3aa0d0"/><path d="M24 42a8 8 0 0 0 8 8" stroke="#fff" stroke-width="3" fill="none"/></svg>',
+};
+const Q={
+ t:[
+  {type:'mc',q:'ماذا أقول عند دخول الخلاء؟',o:['بسم الله، اللهم إني أعوذ بك من الخبث والخبائث','غفرانك'],a:0},
+  {type:'mc',q:'ماذا أقول عند الخروج من الخلاء؟',o:['الحمد لله رب العالمين','غفرانك'],a:1},
+  {type:'mc',q:'أدخل الخلاء برجلي ..',o:['اليسرى','اليمنى'],a:0},
+  {type:'tf',q:'الاستنجاء هو التنظف بالماء',a:true,img:IMG.water},
+ ],
+ b:[
+  {type:'mc',q:'قال الله تعالى: <span class="ayah">﴿وَبِالْوَالِدَيْنِ إِحْسَانًا﴾</span><br>أمرنا الله أن نُحسن إلى ..',o:['الوالدين','الألعاب'],a:0},
+  {type:'tf',q:'أرفع صوتي على أمي',a:false},
+  {type:'mc',q:'أمي تحمل أكياسًا ثقيلة.. ماذا أفعل؟',o:['أساعدها','أكمل لعبي'],img:[IMG.help,IMG.play],a:0},
+  {type:'mc',q:'أدعو لوالديّ فأقول:',o:['<span class="ayah">﴿رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا﴾</span>','غفرانك'],a:0},
+ ]
+};
+const NAMES={t:'آداب قضاء الحاجة',b:'بر الوالدين'};
+let list=[],idx=0,turn=0,score=[0,0],mode='t',locked=false;
+
+// sky
+(function(){const s=document.getElementById('sky');for(let i=0;i<60;i++){const e=document.createElement('span');e.style.left=Math.random()*100+'%';e.style.top=Math.random()*100+'%';e.style.animationDelay=(Math.random()*3)+'s';s.appendChild(e)}})();
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');scrollTo(0,0)}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pick(m){mode=m;restart()}
+function restart(){
+  list = mode==='all' ? shuffle([...Q.t.map(x=>({...x,les:'t'})),...Q.b.map(x=>({...x,les:'b'}))]) : shuffle(Q[mode].map(x=>({...x,les:mode})));
+  idx=0;turn=0;score=[0,0];drawTracks();show('game');render();
+}
+function home(){show('start')}
+const STAR='<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="FILL" stroke="STROKE" stroke-width="1.2"/></svg>';
+function drawTracks(){
+  const per=Math.ceil(list.length/2);
+  for(let t=0;t<2;t++){
+    let h='';for(let i=0;i<per;i++){h+='<i>'+(i<score[t]?STAR.replace('FILL','#f4c34d').replace('STROKE','#e0a52a'):STAR.replace('FILL','none').replace('STROKE','#9bb3c6'))+'</i>'}
+    document.getElementById('track'+t).innerHTML=h;
+    document.getElementById('team'+t).classList.toggle('turn',t===turn);
+  }
+}
+function render(){
+  locked=false;const q=list[idx];
+  document.getElementById('qtag').textContent=NAMES[q.les];
+  document.getElementById('qnum').textContent='سؤال '+(idx+1)+' من '+list.length;
+  document.getElementById('qtext').innerHTML=(q.img&&q.type==='tf'?'<div style="width:80px;margin:0 auto 6px">'+q.img+'</div>':'')+q.q;
+  const o=document.getElementById('opts');o.innerHTML='';
+  let items;
+  if(q.type==='tf'){o.className='opts c2';items=[{t:'صح',v:true,c:'tf-true'},{t:'خطأ',v:false,c:'tf-false'}]}
+  else{const lg=q.o.some(t=>t.replace(/<[^>]+>/g,'').length>18);o.className='opts '+(q.o.length===3?'c3':'c2')+(lg?' long':'');items=shuffle(q.o.map((t,i)=>({t,v:i,img:q.img?q.img[i]:null})))}
+  items.forEach(it=>{const b=document.createElement('button');b.className='opt '+(it.c||'');b.innerHTML=(it.img||'')+it.t;b.onclick=()=>answer(b,it.v);b.dataset.v=it.v;o.appendChild(b)});
+  document.getElementById('fb').textContent='';
+  document.getElementById('next').style.visibility='hidden';
+  document.getElementById('speak').style.display=('speechSynthesis' in window)?'block':'none';
+  drawTracks();
+}
+function answer(btn,v){
+  if(locked)return;locked=true;const q=list[idx];const ok=(v===q.a);
+  document.querySelectorAll('.opt').forEach(b=>{if(String(b.dataset.v)===String(q.a))b.classList.add('right');else if(b!==btn)b.classList.add('dim')});
+  const fb=document.getElementById('fb');
+  if(ok){score[turn]++;fb.innerHTML='<span style="color:#1d946c">أحسنتم! نجمة ل'+(turn?'فريق الأقمار':'فريق النجوم')+'</span>';chime(true);burst(40)}
+  else{btn.classList.add('wrong');fb.innerHTML='<span style="color:#c43d3d">حاولوا مرة قادمة.. الإجابة الصحيحة باللون الأخضر</span>';chime(false)}
+  drawTracks();
+  const n=document.getElementById('next');n.textContent=idx===list.length-1?'النتيجة':'السؤال التالي';n.style.visibility='visible';
+}
+function nextQ(){idx++;if(idx>=list.length)return finish();turn=1-turn;render()}
+function finish(){
+  const w=document.getElementById('winner');
+  if(score[0]>score[1])w.textContent='فاز فريق النجوم!';else if(score[1]>score[0])w.textContent='فاز فريق الأقمار!';else w.textContent='تعادل.. كلكم أبطال!';
+  const st=n=>n===0?'بلا نجوم':n===1?'نجمة واحدة':n===2?'نجمتان':n+' نجوم';
+  document.getElementById('score').innerHTML='فريق النجوم: '+st(score[0])+'<br>فريق الأقمار: '+st(score[1]);
+  show('end');burst(160);chime(true,true);
+}
+function say(){
+  try{const q=list[idx];const tmp=document.createElement('div');tmp.innerHTML=q.q;let t=tmp.textContent;
+  if(q.type==='tf')t+='. صح أم خطأ؟';else t+='. '+q.o.map(x=>{const d=document.createElement('div');d.innerHTML=x;return d.textContent}).join('، أو ');
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.85;speechSynthesis.speak(u)}catch(e){}
+}
+// sounds
+let AC;function chime(ok,big){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const notes=ok?(big?[523,659,784,1046,1318]:[659,880,1046]):[330,247];
+notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'triangle':'sine';o.frequency.value=f;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+i*.12;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.start(t);o.stop(t+.4)})}catch(e){}}
+// confetti
+const cv=document.getElementById('confetti'),cx=cv.getContext('2d');let parts=[];
+function size(){cv.width=innerWidth;cv.height=innerHeight}size();addEventListener('resize',size);
+function burst(n){const cols=['#f4c34d','#ff7aa8','#2fbf8f','#7fd0f0','#ffffff'];for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*innerWidth*.6,y:innerHeight*.35,vx:(Math.random()-.5)*12,vy:-Math.random()*12-4,s:Math.random()*8+5,c:cols[i%5],r:Math.random()*6,life:120});if(parts.length===n)loop()}
+function loop(){cx.clearRect(0,0,cv.width,cv.height);parts.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.1;p.life--;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});parts=parts.filter(p=>p.life>0&&p.y<innerHeight+20);if(parts.length)requestAnimationFrame(loop);else cx.clearRect(0,0,cv.width,cv.height)}
+</script>
+</body>
+</html>
